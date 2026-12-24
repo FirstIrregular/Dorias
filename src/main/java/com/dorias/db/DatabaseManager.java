@@ -67,4 +67,31 @@ public class DatabaseManager {
             throw new RuntimeException("Failed to update balance for: " + userId, e);
         }
     }
+
+    public long getLastWorkEpoch(String userId) {
+            ensurePlayerExists(userId);
+            String sql = "SELECT last_work_epoch FROM players WHERE user_id = ?;";
+            try (Connection conn = DriverManager.getConnection(DB_URL);
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, userId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? rs.getLong("last_work_epoch") : 0L;
+                }
+            } catch (SQLException e) {
+                throw new RuntimeException("Failed to fetch last_work_epoch for: " + userId, e);
+            }
+        }
+
+        public void setLastWorkEpoch(String userId, long epochSeconds) {
+            ensurePlayerExists(userId);
+            String sql = "UPDATE players SET last_work_epoch = ? WHERE user_id = ?;";
+            try (Connection conn = DriverManager.getConnection(DB_URL);
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setLong(1, epochSeconds);
+                ps.setString(2, userId);
+                ps.executeUpdate();
+            } catch (SQLException e) {
+                throw new RuntimeException("Failed to update last_work_epoch for: " + userId, e);
+            }
+        }
 }
